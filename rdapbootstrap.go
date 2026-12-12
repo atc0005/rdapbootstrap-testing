@@ -58,7 +58,7 @@ type RDAPService struct {
 //   - https://about.rdap.org/#additional
 //
 //go:embed dns-current.json
-var EmbeddedRegistryFile []byte
+var EmbeddedRegistryFile []byte //nolint:gochecknoglobals // embed requires this to be package level
 
 // ErrInvalidInput indicates that invalid input was supplied.
 var ErrInvalidInput = errors.New("invalid input")
