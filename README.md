@@ -1,3 +1,4 @@
+<!-- omit in toc -->
 # rdapbootstrap-testing
 
 Package rdapbootstrap provides a copy of the [RDAP Bootstrap DNS Service
@@ -8,17 +9,16 @@ such as Dependabot.
 <!-- omit in toc -->
 ## Table of Contents
 
-- [rdapbootstrap-testing](#rdapbootstrap-testing)
-  - [Project home](#project-home)
-  - [Overview](#overview)
-  - [Recommendations](#recommendations)
-  - [Stability](#stability)
-  - [Use cases](#use-cases)
-  - [Contributions](#contributions)
-  - [License](#license)
-  - [References](#references)
-    - [Upstream](#upstream)
-    - [Related projects](#related-projects)
+- [Project home](#project-home)
+- [Overview](#overview)
+- [Recommendations](#recommendations)
+- [Stability](#stability)
+- [Use cases](#use-cases)
+- [Contributions](#contributions)
+- [License](#license)
+- [References](#references)
+  - [Upstream](#upstream)
+  - [Related projects](#related-projects)
 
 ## Project home
 
