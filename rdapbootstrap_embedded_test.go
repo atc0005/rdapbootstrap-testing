@@ -33,7 +33,7 @@ import (
 // we keep it strictly in the tests for now.
 //
 //go:embed dns-previous.json
-var PreviousEmbeddedBootstrapRegistryFile []byte
+var PreviousEmbeddedBootstrapRegistryFile []byte //nolint:gochecknoglobals // embed requires this to be package level
 
 // Friendly alias for the current embedded version of the the RDAP Bootstrap
 // Service Registry for Domain Name Space file. It's unlikely that this alias
