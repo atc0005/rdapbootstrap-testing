@@ -12,6 +12,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -27,6 +28,15 @@ const urlRDAPBootstrapServiceRegistryFile = "https://data.iana.org/rdap/dns.json
 const outputNewFilename = "dns-new.json"
 const outputCurrentFilename = "dns-current.json"
 const outputPreviousFilename = "dns-previous.json"
+
+// RDAPDNSBootstrapStub represents a subset of the RDAP bootstrap file for
+// Domain Name System registrations. We use this to obtain access to the
+// publication date of files that we evaluate. For that we don't need the full
+// services list from any of the files.
+type RDAPDNSBootstrap struct {
+	Description string    `json:"description"`
+	Publication time.Time `json:"publication"`
+}
 
 func main() {
 	// Emulate returning exit code from main function by "queuing up" a
@@ -51,23 +61,82 @@ func main() {
 		return
 	}
 
-	log.Printf("Replacing %s file with %s", outputPreviousFilename, outputCurrentFilename)
+	var (
+		outputNewRDAPStub     RDAPDNSBootstrap
+		outputCurrentRDAPStub RDAPDNSBootstrap
+	)
 
-	if err := os.Rename(outputCurrentFilename, outputPreviousFilename); err != nil {
-		log.Printf("Failed to rename file %s to %s: %v", outputCurrentFilename, outputPreviousFilename, err)
+	newFileData, err := os.ReadFile(outputNewFilename) //nolint:gosec // this runs as a job with fixed arguments
+	if err != nil {
+		log.Print(err)
+
+		appExitCode = 1
+		return
+	}
+
+	if err := json.Unmarshal(newFileData, &outputNewRDAPStub); err != nil {
+		log.Printf(
+			"unable to parse RDAP bootstrap file %s for Domain Name System registrations: %v",
+			outputNewFilename,
+			err,
+		)
 
 		appExitCode = 1
 		return
 	}
 
-	log.Printf("Replacing %s file with %s", outputCurrentFilename, outputNewFilename)
-
-	if err := os.Rename(outputNewFilename, outputCurrentFilename); err != nil {
-		log.Printf("Failed to rename file %s to %s: %v", outputCurrentFilename, outputPreviousFilename, err)
+	currentFileData, err := os.ReadFile(outputCurrentFilename) //nolint:gosec // this runs as a job with fixed arguments
+	if err != nil {
+		log.Print(err)
 
 		appExitCode = 1
 		return
 	}
+
+	if err := json.Unmarshal(currentFileData, &outputCurrentRDAPStub); err != nil {
+		log.Printf(
+			"unable to parse RDAP bootstrap file %s for Domain Name System registrations: %v",
+			outputNewFilename,
+			err,
+		)
+
+		appExitCode = 1
+		return
+	}
+
+	switch {
+	case outputCurrentRDAPStub.Publication.Before(outputNewRDAPStub.Publication):
+		log.Printf("Newly downloaded file %s was published on %v", outputNewFilename, outputNewRDAPStub.Publication)
+		log.Printf("Current file %s was published on %v", outputCurrentFilename, outputCurrentRDAPStub.Publication)
+
+		log.Printf("Will replace current file %s since downloaded file has newer publication date", outputCurrentFilename)
+
+		log.Printf("Replacing %s file with %s", outputPreviousFilename, outputCurrentFilename)
+
+		if err := os.Rename(outputCurrentFilename, outputPreviousFilename); err != nil {
+			log.Printf("Failed to rename file %s to %s: %v", outputCurrentFilename, outputPreviousFilename, err)
+
+			appExitCode = 1
+			return
+		}
+
+		log.Printf("Replacing %s file with %s", outputCurrentFilename, outputNewFilename)
+
+		if err := os.Rename(outputNewFilename, outputCurrentFilename); err != nil {
+			log.Printf("Failed to rename file %s to %s: %v", outputCurrentFilename, outputPreviousFilename, err)
+
+			appExitCode = 1
+			return
+		}
+
+	default:
+		log.Printf("Newly downloaded file %s was published on %v", outputNewFilename, outputNewRDAPStub.Publication)
+		log.Printf("Current file %s was published on %v", outputCurrentFilename, outputCurrentRDAPStub.Publication)
+		log.Printf("Skipping replacement of %s since the downloaded file was not published after %v", outputCurrentFilename, outputCurrentRDAPStub.Publication)
+
+		return
+	}
+
 }
 
 func downloadFile(url string, outputFilename string) error {
