@@ -35,3 +35,7 @@ go.work.sum
 .env
 
 /release_assets
+
+# Ignore downloaded copy of upstream file that might persist after local
+# testing.
+/dns-new.json
