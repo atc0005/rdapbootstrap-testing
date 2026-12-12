@@ -181,6 +181,7 @@ func buildReleaseNotes(prevMap, currMap map[string]map[string]struct{}, title st
 	delta := len(currMap) - len(prevMap)
 	var b strings.Builder
 
+	fmt.Fprint(&b, "<!-- markdownlint-disable MD041 -->\n\n")
 	fmt.Fprintf(&b, "## %s\n\n", title)
 	fmt.Fprintf(&b, "- **Total TLDs:** %d → %d (%+d)\n", len(prevMap), len(currMap), delta)
 	fmt.Fprintf(&b, "- **Added TLDs:** %d\n", len(addedTLDs))
